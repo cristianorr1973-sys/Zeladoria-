@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Porto Onix - Gestão de Zeladoria</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .animate-in { animation: fadeIn 0.3s ease-in; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-slate-900">
+
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-slate-900 px-4">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="bg-blue-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-building text-white text-2xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-slate-800 tracking-tight">Porto Onix</h1>
+                <p class="text-gray-500 text-sm">Controle de Zeladoria</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold uppercase text-gray-400">Usuário</label>
+                    <input type="text" id="user-input" class="w-full p-3 mt-1 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Nome" required>
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-gray-400">Senha</label>
+                    <input type="password" id="pass-input" class="w-full p-3 mt-1 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="••••" required>
+                </div>
+                <div id="login-error" class="text-red-500 text-xs hidden text-center font-bold">Acesso negado. Verifique os dados.</div>
+                <button type="submit" class="w-full bg-blue-600 text-white p-4 rounded-lg font-bold hover:bg-blue-700 transition shadow-lg">ENTRAR</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden min-h-screen flex flex-col">
+        <header class="bg-slate-900 text-white p-4 shadow-xl flex justify-between items-center sticky top-0 z-50">
+            <div>
+                <h2 class="font-bold text-lg leading-none">Porto Onix</h2>
+                <span class="text-[10px] text-blue-300 uppercase tracking-widest">Zelador: Cristiano</span>
+            </div>
+            <button onclick="location.reload()" class="text-gray-400 hover:text-white transition">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </header>
+
+        <nav class="bg-white shadow-md flex sticky top-[60px] z-40 overflow-x-auto">
+            <button onclick="showTab('tab-servicos')" class="nav-btn p-4 border-b-2 border-blue-600 text-blue-600 font-bold flex-1 whitespace-nowrap">
+                <i class="fas fa-tools mr-2"></i>Serviços
+            </button>
+            <button onclick="showTab('tab-blocos')" class="nav-btn p-4 border-b-2 border-transparent text-gray-500 font-bold flex-1 whitespace-nowrap">
+                <i class="fas fa-map mr-2"></i>Blocos
+            </button>
+            <button onclick="showTab('tab-estoque')" class="nav-btn p-4 border-b-2 border-transparent text-gray-500 font-bold flex-1 whitespace-nowrap">
+                <i class="fas fa-boxes mr-2"></i>Estoque
+            </button>
+        </nav>
+
+        <main class="p-4 max-w-4xl mx-auto w-full pb-20">
+            
+            <section id="tab-servicos" class="tab-content active space-y-6 animate-in">
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
+                    <h3 class="text-sm font-bold uppercase text-gray-400 mb-4 tracking-wider">Nova Ocorrência</h3>
+                    <form onsubmit="addOcorrencia(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <select id="f-local" class="w-full p-3 bg-gray-50 border rounded-lg outline-none" required>
+                                <option value="">Localização...</option>
+                                <optgroup label="Espaços Comuns">
+                                    <option value="Piscina">Piscina</option>
+                                    <option value="Salão de Festa 1">Salão de Festa 1</option>
+                                    <option value="Salão de Festa 2">Salão de Festa 2</option>
+                                    <option value="Espaço Gourmet 1">Espaço Gourmet 1</option>
+                                    <option value="Espaço Gourmet 2">Espaço Gourmet 2</option>
+                                    <option value="Churrasqueira 1">Churrasqueira 1</option>
+                                    <option value="Churrasqueira 2">Churrasqueira 2</option>
+                                </optgroup>
+                                <optgroup label="Blocos">
+                                    <script>for(let i=1; i<=26; i++) document.write(`<option value="Bloco ${i}">Bloco ${i}</option>`)</script>
+                                </optgroup>
+                            </select>
+                            <select id="f-tipo" class="w-full p-3 bg-gray-50 border rounded-lg outline-none" required>
+                                <option value="Lâmpada Queimada">Lâmpada Queimada</option>
+                                <option value="Vazamento Hidráulico">Vazamento Hidráulico</option>
+                                <option value="Limpeza de Área">Limpeza Necessária</option>
+                                <option value="Reparo Elétrico">Reparo Elétrico Geral</option>
+                            </select>
+                        </div>
+                        <input type="text" id="f-detalhe" placeholder="Ex: Hall do 4º andar, apto 402" class="w-full p-3 bg-gray-50 border rounded-lg outline-none" required>
+                        <button type="submit" class="w-full bg-slate-800 text-white p-3 rounded-lg font-bold hover:bg-slate-700 transition">ABRIR CHAMADO</button>
+                    </form>
+                </div>
+
+                <div id="lista-ocorrencias" class="space-y-3">
+                    </div>
+            </section>
+
+            <section id="tab-blocos" class="tab-content animate-in">
+                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3" id="mapa-blocos">
+                    </div>
+            </section>
+
+            <section id="tab-estoque" class="tab-content space-y-6 animate-in">
+                <div id="container-estoque" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // Lógica de Autenticação
+        const credenciais = { usuario: "Cristiano", senha: "1304" };
+
+        let chamados = [
+            { id: 1, local: 'Bloco 08', tipo: 'Lâmpada Queimada', detalhe: 'Corredor 2º andar', data: '10/05' }
+        ];
+
+        let estoque = {
+            "Elétrica": [ {n: 'Lâmpada LED 9W', q: 40}, {n: 'Disjuntor 20A', q: 8}, {n: 'Fita Isolante', q: 12} ],
+            "Hidráulica": [ {n: 'Sifão Pia', q: 5}, {n: 'Veda Rosca', q: 10}, {n: 'Reparo Válvula', q: 4} ],
+            "Limpeza": [ {n: 'Detergente 5L', q: 20}, {n: 'Cloro', q: 15}, {n: 'Mop Pó', q: 2} ]
+        };
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('user-input').value;
+            const p = document.getElementById('pass-input').value;
+            if (u === credenciais.usuario && p === credenciais.senha) {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                renderAll();
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('border-blue-600', 'text-blue-600');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+            event.currentTarget.classList.add('border-blue-600', 'text-blue-600');
+        }
+
+        function renderAll() {
+            renderChamados();
+            renderMapa();
+            renderEstoque();
+        }
+
+        function renderChamados() {
+            const container = document.getElementById('lista-ocorrencias');
+            container.innerHTML = chamados.length === 0 ? '<p class="text-center text-gray-400 py-10">Tudo em ordem no Porto Onix!</p>' : '';
+            chamados.forEach((c, idx) => {
+                container.innerHTML += `
+                    <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-yellow-500 flex justify-between items-center">
+                        <div>
+                            <p class="text-[10px] font-bold text-gray-400 uppercase">${c.local} • ${c.data}</p>
+                            <h4 class="font-bold text-slate-800">${c.tipo}</h4>
+                            <p class="text-xs text-gray-500">${c.detalhe}</p>
+                        </div>
+                        <button onclick="concluirServico(${idx}, '${c.tipo}')" class="bg-green-50 text-green-600 p-3 rounded-full hover:bg-green-600 hover:text-white transition shadow-sm">
+                            <i class="fas fa-check"></i>
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function renderMapa() {
+            const grid = document.getElementById('mapa-blocos');
+            grid.innerHTML = '';
+            for(let i=1; i<=26; i++) {
+                grid.innerHTML += `
+                    <div class="bg-white p-4 rounded-lg border text-center shadow-sm">
+                        <div class="text-[10px] text-gray-400 font-bold">BLOCO</div>
+                        <div class="text-xl font-bold">${i < 10 ? '0'+i : i}</div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderEstoque() {
+            const container = document.getElementById('container-estoque');
+            container.innerHTML = '';
+            for (let cat in estoque) {
+                let itemsHtml = estoque[cat].map(item => `
+                    <div class="flex justify-between items-center py-2 border-b border-gray-50 text-sm">
+                        <span>${item.n}</span>
+                        <span class="font-bold ${item.q < 5 ? 'text-red-600' : 'text-slate-800'}">${item.q} un</span>
+                    </div>
+                `).join('');
+                
+                container.innerHTML += `
+                    <div class="bg-white p-5 rounded-xl shadow-sm border-t-4 ${cat === 'Elétrica' ? 'border-yellow-400' : 'border-blue-500'}">
+                        <h3 class="font-bold mb-4">${cat}</h3>
+                        ${itemsHtml}
+                    </div>
+                `;
+            }
+        }
+
+        function addOcorrencia(e) {
+            e.preventDefault();
+            const novo = {
+                id: Date.now(),
+                local: document.getElementById('f-local').value,
+                tipo: document.getElementById('f-tipo').value,
+                detalhe: document.getElementById('f-detalhe').value,
+                data: new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})
+            };
+            chamados.unshift(novo);
+            renderChamados();
+            e.target.reset();
+        }
+
+        function concluirServico(index, tipo) {
+            if(tipo === "Lâmpada Queimada") {
+                let qtd = prompt("Quantas lâmpadas foram utilizadas?", "1");
+                if(qtd) {
+                    estoque["Elétrica"][0].q -= parseInt(qtd);
+                    alert("Estoque de lâmpadas atualizado automaticamente.");
+                }
+            }
+            chamados.splice(index, 1);
+            renderAll();
+        }
+    </script>
+</body>
+</html>
